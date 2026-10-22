@@ -64,12 +64,12 @@ pub fn format_aligned(num: i32, width: usize) -> String {
 
 // String cannot throw Err, but Result can, first is Ok result type, second is Err type
 pub fn format_base_less_than_ten(num: u32, base: u32) -> Result<String, &'static str> {
-    if base == 0 {
+    if base <= 1 {
         // Err need return
-        return Err("base must not be zero");
+        // NOTE: Reject base 1; this algorithm would not reduce the quotient and can loop forever.
+        return Err("base must at least 2");
     }
 
-    // TODO: Reject base 1; this algorithm would not reduce the quotient and can loop forever.
     // if return in if, then better use if instead of else if for idiomatic guard clauses
     if base >= 10 {
         return Err("base must be less than ten");
@@ -83,8 +83,8 @@ pub fn format_base_less_than_ten(num: u32, base: u32) -> Result<String, &'static
     let mut r = num % base;
     let mut result = String::new();
     while q > 0 {
-        // TODO: Append digits in reverse order, then reverse once to avoid shifting each iteration.
-        result.insert_str(0, &(r.to_string()));
+        // NOTE: Append digits in reverse order, then reverse once to avoid shifting each iteration.
+        result.push_str(&(r.to_string()));
         // need to get remainder 1st
         r = q % base;
         q /= base;
@@ -92,10 +92,12 @@ pub fn format_base_less_than_ten(num: u32, base: u32) -> Result<String, &'static
 
     if base == 2 {
         // the last remainder always 1
-        result.insert_str(0, "1");
+        result.push_str("1");
     } else {
-        result.insert_str(0, &(r.to_string()));
+        result.push_str(&(r.to_string()));
     }
+
+    result = result.chars().rev().collect();
 
     Ok(result)
 }
@@ -104,11 +106,8 @@ pub fn format_base_less_than_ten(num: u32, base: u32) -> Result<String, &'static
 ///
 /// Returns the binary representation as a string without the "0b" prefix.
 pub fn format_binary(num: u32) -> String {
-    match format_base_less_than_ten(num, 2) {
-        Ok(result) => result,
-        // TODO: Avoid hiding conversion errors by returning an empty string.
-        Err(err_message) => String::from(""),
-    }
+    // NOTE: dont use match OK, Err but directly return with .expect if it is never happen
+    format_base_less_than_ten(num, 2).expect("base 2 is valid")
 }
 
 /// Formats an unsigned integer as binary with "0b" prefix.
@@ -119,17 +118,18 @@ pub fn format_binary_prefixed(num: u32) -> String {
     String::from("0b") + &format_binary(num)
 }
 
-fn decimal_to_hex_lower(num: u32) -> String {
+fn decimal_to_hex_lower(num: u32) -> Result<String, &'static str> {
     match num {
-        0..=9 => num.to_string(),
-        10 => String::from("a"),
-        11 => String::from("b"),
-        12 => String::from("c"),
-        13 => String::from("d"),
-        14 => String::from("e"),
-        15 => String::from("f"),
-        // TODO: Make the valid digit range explicit instead of silently returning an empty string.
-        16.. => String::new(),
+        // NOTE: do not have to_char hence we use to_string and return String
+        0..=9 => Ok(num.to_string()),
+        10 => Ok(String::from("a")),
+        11 => Ok(String::from("b")),
+        12 => Ok(String::from("c")),
+        13 => Ok(String::from("d")),
+        14 => Ok(String::from("e")),
+        15 => Ok(String::from("f")),
+        // NOTE: Make the valid digit range explicit instead of silently returning an empty string.
+        16.. => Err("hex digit must be between 0 and 15"),
     }
 }
 
@@ -149,30 +149,20 @@ pub fn format_hex_lower(num: u32) -> String {
     let mut result = String::new();
 
     while q > 0 {
-        // TODO: Append digits in reverse order, then reverse once to avoid shifting each iteration.
-        result.insert_str(0, &decimal_to_hex_lower(r));
+        // use expect to unwrap value must be valid
+        let digit = decimal_to_hex_lower(r).expect("remainder modulo 16 is a valid hex digit");
+        result.push_str(&digit);
         // need to get remainder 1st
         r = q % HEXADECIMAL_LENGTH;
         q /= HEXADECIMAL_LENGTH;
     }
 
-    result.insert_str(0, &decimal_to_hex_lower(r));
+    let digit = decimal_to_hex_lower(r).expect("remainder modulo 16 is a valid hex digit");
+    result.push_str(&digit);
+
+    result = result.chars().rev().collect();
 
     result
-}
-
-fn decimal_to_hex_upper(num: u32) -> String {
-    match num {
-        0..=9 => num.to_string(),
-        10 => String::from("A"),
-        11 => String::from("B"),
-        12 => String::from("C"),
-        13 => String::from("D"),
-        14 => String::from("E"),
-        15 => String::from("F"),
-        // TODO: Make the valid digit range explicit instead of silently returning an empty string.
-        16.. => String::new(),
-    }
 }
 
 /// Formats an unsigned integer as uppercase hexadecimal with "0x" prefix.
@@ -191,14 +181,22 @@ pub fn format_hex_upper_prefixed(num: u32) -> String {
     let mut result = String::new();
 
     while q > 0 {
-        // TODO: Append digits in reverse order, then reverse once to avoid shifting each iteration.
-        result.insert_str(0, &decimal_to_hex_upper(r));
+        // to_ascii_uppercase instead of new function for upper case
+        let digit = decimal_to_hex_lower(r)
+            .expect("remainder modulo 16 is a valid hex digit")
+            .to_ascii_uppercase();
+        result.push_str(&digit);
         // need to get remainder 1st
         r = q % HEXADECIMAL_LENGTH;
         q /= HEXADECIMAL_LENGTH;
     }
 
-    result.insert_str(0, &decimal_to_hex_upper(r));
+    let digit = decimal_to_hex_lower(r)
+        .expect("remainder modulo 16 is a valid hex digit")
+        .to_ascii_uppercase();
+    result.push_str(&digit);
+
+    result = result.chars().rev().collect();
 
     String::from("0x") + &result
 }
@@ -206,11 +204,45 @@ pub fn format_hex_upper_prefixed(num: u32) -> String {
 /// Formats an unsigned integer as octal without a prefix.
 pub fn format_octal(num: u32) -> String {
     // Learn: the `o` format specifier selects base 8.
-    match format_base_less_than_ten(num, 8) {
-        Ok(result) => result,
-        // TODO: Avoid hiding conversion errors by returning an empty string.
-        Err(err_message) => String::from(""),
+    format_base_less_than_ten(num, 8).expect("base 8 is valid")
+}
+
+fn carry_add_to_right_most(target: String) -> String {
+    // bytes can have +1 to reach next number, chars cannot, b'9' + 1 not b'0'
+    let mut rounded = target.into_bytes();
+    // if carry settled then can stop
+    let mut carry = true;
+
+    for digit in rounded.iter_mut().rev() {
+        // *digit to get the value from reference digit
+        match *digit {
+            b'.' | b'-' => continue,
+            b'9' => *digit = b'0',
+            b'0'..=b'8' => {
+                *digit += 1;
+                carry = false;
+                break;
+            }
+            // panic that should never reach
+            _ => unreachable!("the string contains decimal digits"),
+        }
     }
+
+    if carry {
+        let sign_index = if rounded.first() == Some(&b'-') { 1 } else { 0 };
+        // insert left most digit after - or not
+        rounded.insert(sign_index, b'1');
+    }
+
+    // byte back to String by String::from_utf8
+    let mut rounded = String::from_utf8(rounded).expect("decimal digits are valid UTF-8");
+
+    // At precision 0, the existing string ends with a decimal point.
+    if rounded.ends_with('.') {
+        rounded.pop();
+    }
+
+    rounded
 }
 
 /// Formats a floating-point number with exactly the requested number of decimal places.
@@ -261,16 +293,16 @@ pub fn format_float_precision(num: f64, precision: usize) -> String {
                     // if Some then proceed checking with .is_some_and()
                     .is_some_and(|digit| digit >= 5);
                 if last_is_at_least_five {
-                    // add 1 to right most number
-                    let factor = 10_f64.powi(precision as i32);
+                    // might_need_plus_one_string.push(last_removed_char);
+                    // let factor = 10_f64.powi(precision as i32);
                     // .round() to round up
-                    might_need_plus_one_string.push(last_removed_char);
-                    // TODO: Round the kept decimal digits with a carry instead of parsing and rounding through f64.
-                    let might_need_zero_padding =
-                        ((might_need_plus_one_string.parse::<f64>().unwrap() * factor).round()
-                            / factor);
-                    // 2 => 2.00, 1.9 => 1.90
-                    format_float_precision(might_need_zero_padding, precision)
+                    // let might_need_zero_padding =
+                    //     ((might_need_plus_one_string.parse::<f64>().unwrap() * factor).round()
+                    //         / factor);
+                    // // 2 => 2.00, 1.9 => 1.90
+                    // format_float_precision(might_need_zero_padding, precision)
+                    // NOTE: Round the kept decimal digits with a carry instead of parsing and rounding through f64.
+                    carry_add_to_right_most(might_need_plus_one_string)
                 } else {
                     // The last character is a dot.
                     // 3.1 => 3 not 3.
@@ -295,15 +327,71 @@ pub fn format_float_precision(num: f64, precision: usize) -> String {
 /// Formats a floating-point number in lowercase scientific notation.
 pub fn format_scientific(num: f64) -> String {
     // Learn: scientific notation expresses a value as a coefficient times a power of ten.
-    // TODO: format using scientific notation.
-    todo!("format {num} in scientific notation")
+    // NOTE: format using scientific notation.
+    if num == 0f64 {
+        return String::from("0e0");
+    }
+
+    let is_negative = if num < 0f64 { true } else { false };
+
+    let mut power_10 = 0f64;
+    let mut abs_num = num.abs();
+    let significant_digits = abs_num
+        .to_string()
+        .bytes()
+        .filter(|byte| byte.is_ascii_digit()) // . false for is_ascii_digit
+        .skip_while(|&byte| byte == b'0')
+        .count();
+    while !(abs_num >= 1f64 && abs_num < 10f64) {
+        if abs_num < 1f64 {
+            abs_num *= 10f64;
+            power_10 -= 1f64;
+        } else {
+            // might cause "1.2345000000000002"
+            abs_num /= 10f64;
+            power_10 += 1f64;
+        }
+    }
+
+    let scaled_text = abs_num.to_string();
+    let mut kept_digits = 0;
+    let mut mantissa = String::new();
+
+    for ch in scaled_text.chars() {
+        if ch == '.' {
+            if kept_digits < significant_digits {
+                mantissa.push(ch);
+            }
+        } else if ch.is_ascii_digit() && kept_digits < significant_digits {
+            mantissa.push(ch);
+            kept_digits += 1;
+        }
+    }
+
+    if mantissa.ends_with('.') {
+        mantissa.pop();
+    }
+
+    if is_negative {
+        return String::from("-") + &mantissa + &"e" + &power_10.to_string();
+    }
+
+    return mantissa + &"e" + &power_10.to_string();
 }
 
 /// Formats a dollar amount with two decimal places and a leading minus sign when negative.
 pub fn format_currency(amount: f64) -> String {
     // Learn: place the sign before `$`; normalize the magnitude so -0.0 displays as $0.00.
-    // TODO: format the amount as currency.
-    todo!("format {amount} as currency")
+    // NOTE: format the amount as currency.
+    if amount == 0f64 {
+        return String::from("$0.00");
+    }
+
+    if amount < 0f64 {
+        return String::from("-$") + &format_float_precision(amount.abs(), 2);
+    }
+
+    String::from("$") + &format_float_precision(amount, 2)
 }
 
 // Example usage. The starter functions must be implemented before running this example.
@@ -415,6 +503,7 @@ mod tests {
         assert_eq!(format_float_precision(-1.5, 1), "-1.5");
         assert_eq!(format_float_precision(0.0, 3), "0.000");
         assert_eq!(format_float_precision(1.999, 2), "2.00");
+        assert_eq!(format_float_precision(-1.999, 2), "-2.00");
         assert_eq!(format_float_precision(1.899, 2), "1.90");
         assert_eq!(format_float_precision(3.7, 0), "4");
         assert_eq!(format_float_precision(3.1, 0), "3");

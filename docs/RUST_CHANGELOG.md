@@ -3,15 +3,26 @@
 Curated changelog of Rust releases focusing on **language changes**, common
 **breaking changes**, and **stabilized APIs** that matter in day-to-day coding.
 
-Source: [releases.rs](https://releases.rs/)
+Sources: [Rust release notes](https://github.com/rust-lang/rust/releases) and
+[releases.rs](https://releases.rs/).
 
-> Versions covered: 1.85.0 (Edition 2024) through 1.98.1 (current as of
-> September 2026).
+> Versions covered: 1.85.0 (Edition 2024) through 1.100.0 (latest as of
+> November 26, 2026). This repository remains pinned to Rust 1.98.1 in
+> [`rust-toolchain.toml`](../rust-toolchain.toml).
 
 ## Table of Contents
 
-- [1.95.0](#1950--2026-04-16)
 - [Rust 1.98.1 compatibility check](#rust-1981-compatibility-check)
+- [1.100.0](#11000--2026-11-12)
+- [1.99.1](#1991--2026-10-15-patch)
+- [1.99.0](#1990--2026-10-01)
+- [1.98.1](#1981--2026-09-03-patch)
+- [1.98.0](#1980--2026-08-20)
+- [1.97.1](#1971--2026-07-16-patch)
+- [1.97.0](#1970--2026-07-09)
+- [1.96.1](#1961--2026-06-30-patch)
+- [1.96.0](#1960--2026-05-28)
+- [1.95.0](#1950--2026-04-16)
 - [1.94.1](#1941--2026-03-26-patch)
 - [1.94.0](#1940--2026-03-05)
 - [1.93.0](#1930--2026-01-22)
@@ -51,6 +62,170 @@ caller-facing behavior change.
   examples that were missing a final newline.
 - `cargo +1.98.1 test --workspace`: passed.
 - `cargo +1.98.1 clippy --workspace -- -D warnings`: passed after the FFI fix.
+
+---
+
+## 1.100.0 — 2026-11-12
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.100.0)
+
+### Language and Stabilized APIs
+
+- The **never type** (`!`) is now stable in additional type positions.
+- Custom allocators are stable, including `std::alloc::Allocator`,
+  `Vec::new_in`, and `Box::new_in`.
+- `str::trim_prefix` / `str::trim_suffix` and corresponding slice methods.
+- `bool::toggle`, `Vec::from_fn`, `Box::map`, `Rc::map`, and `Arc::map`.
+
+### Cargo
+
+- Cargo has its own configurable lints, including an unused-dependency lint.
+- Optional dependency cooldowns can ignore newly published versions during
+  resolution; versions already in `Cargo.lock` remain eligible.
+- `cargo install` uses a package's included lockfile by default when present.
+- The layout of intermediate build artifacts changed; tools should use Cargo's
+  JSON messages instead of depending on that layout.
+
+### Breaking / Compatibility
+
+- Closures capture variables used in `if let` more precisely, which can cause
+  new errors.
+- `Infallible` is now an alias for `!`, and never-type fallback uses `!` in
+  all editions.
+- Generalized `Box` allocator implementations may require type annotations in
+  some existing code.
+
+---
+
+## 1.99.1 — 2026-10-15 (patch)
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.99.1)
+
+- Fix miscompilation of FFI `bool` return values on x86_64.
+- Fix the `libLLVM` runtime search path for `rust-lld` on macOS.
+- Fix a missing `wcslen` symbol on UEFI and embedded targets.
+
+---
+
+## 1.99.0 — 2026-10-01
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.99.0)
+
+### Language and Stabilized APIs
+
+- Stabilize definitions of C-variadic functions and custom attributes on
+  out-of-line modules.
+- `String::from_utf8_lossy_owned` and `FromUtf8Error::into_utf8_lossy`.
+- `std::fs::set_times` / `std::fs::set_times_nofollow` and
+  `VecDeque::retain_back`.
+- Optimize iteration over inclusive ranges in some circumstances.
+
+### Cargo
+
+- Add a `debug` profile; it currently behaves the same as `dev`.
+- Edition 2024 workspace members can disable default features on inherited
+  workspace dependencies.
+- Incremental compilation is disabled by default when Cargo detects CI.
+
+### Breaking / Compatibility
+
+- Legacy integer modules are deprecated; for example, use `i32::MAX` instead
+  of `std::i32::MAX`.
+- Exhausted inclusive ranges may expose different start and end values; their
+  values after exhaustion were not guaranteed.
+
+---
+
+## 1.98.1 — 2026-09-03 (patch)
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.98.1)
+
+- Fix a compiler miscompilation when generating vtables.
+
+---
+
+## 1.98.0 — 2026-08-20
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.98.0)
+
+### Language and Stabilized APIs
+
+- Add lints for invalid or suspicious definitions of runtime symbols and for
+  using `c_void` as a return type.
+- `Option::map_or_default` / `Result::map_or_default` and
+  `bool::ok_or` / `bool::ok_or_else`.
+- `str::strip_circumfix` and its slice equivalent.
+- `String::from_utf16le` / `String::from_utf16be` and their lossy variants.
+
+### Breaking / Compatibility
+
+- Some ambiguous glob imports are now errors.
+- `repr(transparent)` applies stricter checks to fields with trivial layout.
+
+---
+
+## 1.97.1 — 2026-07-16 (patch)
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.97.1)
+
+- Fix a compiler miscompilation in an LLVM optimization.
+
+---
+
+## 1.97.0 — 2026-07-09
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.97.0)
+
+### Language and Stabilized APIs
+
+- Add the allow-by-default `dead_code_pub_in_binary` lint for unused public
+  items in binary crates.
+- Stabilize integer bit helpers including `bit_width`, `highest_one`,
+  `lowest_one`, `isolate_highest_one`, and `isolate_lowest_one`.
+
+### Cargo
+
+- Stabilize `build.warnings` and `resolver.lockfile-path` configuration.
+- Add `-m` as a shorthand for `--manifest-path`.
+
+### Breaking / Compatibility
+
+- The default symbol mangling scheme changes to v0, which can affect older
+  debuggers and profilers.
+- `pin!` no longer permits certain deref coercions.
+
+---
+
+## 1.96.1 — 2026-06-30 (patch)
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.96.1)
+
+- Fix a compiler miscompilation in MIR optimization.
+- Fix Cargo timeout and retry behavior and patch bundled libssh2 security issues.
+
+---
+
+## 1.96.0 — 2026-05-28
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.96.0)
+
+### Language and Stabilized APIs
+
+- `assert_matches!` / `debug_assert_matches!` assert that a value matches a
+  pattern.
+- Ranges of `NonZero` integers can be iterated.
+- Constants of type `ManuallyDrop` can again be used as patterns, fixing a
+  1.94 regression.
+
+### Cargo
+
+- A dependency can specify both a Git repository and an alternate registry.
+- Fix Cargo security issues CVE-2026-5222 and CVE-2026-5223.
+
+### Breaking / Compatibility
+
+- The compiler no longer passes `--allow-undefined` when linking wasm targets.
+- The `uninhabited_static` lint is now deny-by-default.
 
 ---
 
@@ -488,12 +663,22 @@ caller-facing behavior change.
 
 ## How to Update
 
+`rustup update` does not change the version pinned in
+[`rust-toolchain.toml`](../rust-toolchain.toml). After validating a newer
+version, update its `channel` to upgrade this repository.
+
 ```sh
-# Update Rust toolchain
+# Update installed Rust toolchains
 rustup update
 
-# Check current version
+# Check the version active in this project
 rustc --version
+
+# Test a newer version without changing the project pin
+rustup toolchain install 1.100.0
+cargo +1.100.0 fmt --all --check
+cargo +1.100.0 test --workspace
+cargo +1.100.0 clippy --workspace -- -D warnings
 
 # Update project dependencies
 cargo update
@@ -504,4 +689,4 @@ cargo fix --edition
 
 ---
 
-*Last updated: 2026-04-01*
+*Last updated: 2026-11-26*

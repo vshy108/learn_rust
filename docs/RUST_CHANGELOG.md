@@ -7,7 +7,7 @@ Sources: [Rust release notes](https://github.com/rust-lang/rust/releases) and
 [releases.rs](https://releases.rs/).
 
 > Versions covered: 1.85.0 (Edition 2024) through 1.100.0 (latest as of
-> November 26, 2026). This repository remains pinned to Rust 1.98.1 in
+> November 26, 2026). This repository is pinned to Rust 1.100.0 in
 > [`rust-toolchain.toml`](../rust-toolchain.toml).
 
 ## Table of Contents
@@ -69,6 +69,9 @@ caller-facing behavior change.
 
 [Full release notes](https://github.com/rust-lang/rust/releases/tag/1.100.0)
 
+For runnable before-and-after examples, see
+[`s34_rust_199_1100_features.rs`](../examples/s34_rust_199_1100_features.rs).
+
 ### Language and Stabilized APIs
 
 - The **never type** (`!`) is now stable in additional type positions.
@@ -80,6 +83,8 @@ caller-facing behavior change.
 ### Cargo
 
 - Cargo has its own configurable lints, including an unused-dependency lint.
+- This repository keeps example-only dependencies under `[dev-dependencies]`,
+  where they remain available to examples and tests.
 - Optional dependency cooldowns can ignore newly published versions during
   resolution; versions already in `Cargo.lock` remain eligible.
 - `cargo install` uses a package's included lockfile by default when present.
@@ -674,11 +679,13 @@ rustup update
 # Check the version active in this project
 rustc --version
 
-# Test a newer version without changing the project pin
-rustup toolchain install 1.100.0
-cargo +1.100.0 fmt --all --check
-cargo +1.100.0 test --workspace
-cargo +1.100.0 clippy --workspace -- -D warnings
+# Run the Rust 1.99 and 1.100 comparison
+cargo run --example s34_rust_199_1100_features
+
+# Validate the pinned toolchain
+cargo fmt --all --check
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
 
 # Update project dependencies
 cargo update

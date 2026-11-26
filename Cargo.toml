@@ -3,13 +3,6 @@ name = "learn_rust"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
-tokio = { version = "1", features = ["full", "test-util"] }
-rand = "0.9"
-chrono = "0.4"
-regex = "1"
-thiserror = "2"
-
 # Register leetcode/ files as runnable examples alongside examples/.
 [[example]]
 name = "lc_0001_two_sum"
@@ -2840,6 +2833,11 @@ name = "rf_writing_files"
 path = "rustfinity/rf_writing_files.rs"
 
 [dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
+rand = "0.9"
+chrono = "0.4"
+regex = "1"
+thiserror = "2"
 tempfile = "3.23.0"
 mockall = "0.14"
 pretty_assertions = "1"

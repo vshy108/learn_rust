@@ -75,6 +75,9 @@ cargo --version
 # Run any example
 cargo run --example s01_println_macro
 
+# Compare Rust 1.99 and 1.100 features with earlier approaches
+cargo run --example s34_rust_199_1100_features
+
 # Run a specific example's tests
 cargo test --example s18_clone_trait
 

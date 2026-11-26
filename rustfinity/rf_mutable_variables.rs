@@ -64,7 +64,11 @@ pub fn mutating_variables() -> String {
     // 2. Call `mutates_value` with a mutable reference to `text`
 
     // 3. Return the value of `text` as a String
-    unimplemented!()
+    let mut text = String::from("hello");
+    // Mutate the owned String; calling to_string() here would create a temporary that gets dropped.
+    mutates_value(&mut text);
+
+    text
 }
 
 // Do not change this function

@@ -168,6 +168,7 @@ pub struct Color {
 
 // Dimensions represented by width and height.
 // TODO: Add the appropriate derive macros to make this type Copy
+// Reflexive means every value is equal to itself: x == x, NaN != NaN
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Dimensions {
     pub width: f64,
@@ -203,7 +204,7 @@ pub struct TaggedValue<T> {
 /// allowing us to return two independent copies.
 pub fn duplicate_copy<T: Copy>(value: T) -> (T, T) {
     // TODO
-    todo!()
+    (value, value)
 }
 
 /// Creates a clone of a referenced value.
@@ -212,13 +213,13 @@ pub fn duplicate_copy<T: Copy>(value: T) -> (T, T) {
 /// a cloned copy.
 pub fn duplicate_clone<T: Clone>(value: &T) -> T {
     // TODO: Clone the value and return it
-    todo!()
+    value.clone()
 }
 
 /// Clones all items in a slice into a new Vec.
 pub fn clone_vec<T: Clone>(items: &[T]) -> Vec<T> {
-    // TODO
-    todo!()
+    // to_vec() create new Vec<T>
+    items.to_vec()
 }
 
 // Example usage

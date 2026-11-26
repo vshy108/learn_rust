@@ -28,7 +28,7 @@
 
 // Define a constant MAX_SIZE with a value of 100.
 // NOTE: Define the constant outside the main function
-pub const MAX_SIZE: i32 = 0; // TODO: Set the required constant value.
+pub const MAX_SIZE: i32 = 100; // TODO: Set the required constant value.
 
 pub fn main_value() -> i32 {
     MAX_SIZE

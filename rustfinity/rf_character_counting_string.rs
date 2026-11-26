@@ -30,7 +30,8 @@
 
 pub fn count_characters(s: &str) -> u32 {
     // Count the number of characters in the string
-    unimplemented!()
+    // u32::try_from(s.chars().count()).unwrap_or(u32::MAX)
+    s.chars().count() as u32
 }
 
 fn main() {

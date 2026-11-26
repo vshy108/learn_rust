@@ -42,7 +42,12 @@ pub fn calculate_area() -> u32 {
     // 2. Declare a variable named height
     // 3. Run the `prints_values` function with the width and height variables
     // 4. Return the multiplication of width and height
-    unimplemented!()
+    let width: u32 = 1;
+    let height: u32 = 1;
+    prints_values(width, height);
+
+    // width.checked_mul(height).ok_or("area exceeds u32::MAX")
+    width * height
 }
 
 // WARNING: Do not modify this function

@@ -495,9 +495,13 @@ cargo fmt --all --check
 
 - [x] 341. `s29_edition2024` — let-chains, unsafe extern blocks, precise `use<'_>` RPIT lifetime capture
 
-## Section 30: Rust 1.90-1.92 Latest Stable Features
+## Section 30: Rust 1.90-1.92 Stable Features
 
 - [x] 342. `s30_rust_190_192_features` — unsigned signed-sub helpers, `NonZero::div_ceil`, `BTreeMap::insert_entry`, const slice rotation
+
+## Section 34: Rust 1.99-1.100 Stable Features
+
+- [x] [`s34_rust_199_1100_features`](examples/s34_rust_199_1100_features.rs) — before-and-after comparisons for owned lossy UTF-8, affix trimming, `Arc::map`, `!`, `Vec::from_fn`, and `bool::toggle`, runnable on Rust 1.100.1.
 
 ---
 

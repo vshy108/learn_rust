@@ -2,14 +2,14 @@
 
 > First commit: 2026-03-23
 
-A comprehensive Rust learning project with **323 standalone examples** across **28 sections**, progressing from basics to smart pointers and web APIs, plus **72 LeetCode solutions** with benchmarks. Each topic is a self-contained file with `fn main()`, inline comments explaining Rust-specific nuances, and unit tests.
+A comprehensive Rust learning project with **330 standalone examples**, progressing from basics to smart pointers, web APIs, and recent Rust releases, plus **72 LeetCode solutions** with benchmarks. Each topic is a self-contained file with `fn main()`, inline comments explaining Rust-specific nuances, and unit tests.
 
 The topic list and section structure are based on the Udemy course [Learn to Code with Rust](https://www.udemy.com/course/learn-to-code-with-rust/). Thanks to the course author for the excellent curriculum.
 
 ## Repo Metadata
 
 - Repo start date: 2026-04-24
-- Related tech stack versions: Rust stable
+- Related tech stack versions: Rust 1.100.1 (pinned stable toolchain), edition 2024
 
 ## Why Rust?
 
@@ -75,8 +75,9 @@ cargo --version
 # Run any example
 cargo run --example s01_println_macro
 
-# Compare Rust 1.99 and 1.100 features with earlier approaches
+# Compare Rust 1.99 and 1.100 APIs with earlier approaches on the 1.100.1 toolchain
 cargo run --example s34_rust_199_1100_features
+cargo test --example s34_rust_199_1100_features
 
 # Run a specific example's tests
 cargo test --example s18_clone_trait
@@ -97,7 +98,7 @@ cargo fmt --all --check
 learn_rust/
 ├── Cargo.toml                       # Workspace root
 ├── examples/
-│   ├── s01_*.rs  ..  s27_*.rs       # 323 standalone example files
+│   ├── s01_*.rs  ..  s34_*.rs       # 330 standalone example files
 ├── leetcode/
 │   ├── lc_0001_*.rs .. lc_3437_*.rs # 72 LeetCode solutions with benchmarks
 ├── rustfinity/
@@ -306,11 +307,11 @@ cargo test --manifest-path rustfinity/rf_procedural_macros/Cargo.toml
 | [docs/RUST_CRUD_SERVICE.md](docs/RUST_CRUD_SERVICE.md) | Full CRUD implementation with axum/sqlx |
 | [docs/RUST_ERROR_HANDLING.md](docs/RUST_ERROR_HANDLING.md) | Error handling patterns (thiserror, anyhow, ?) |
 | [docs/RUST_FULLSTACK_GENERAL.md](docs/RUST_FULLSTACK_GENERAL.md) | General backend Rust concepts |
-| [docs/RUST_CHANGELOG.md](docs/RUST_CHANGELOG.md) | Curated Rust release notes (1.85 -- 1.94) |
+| [docs/RUST_CHANGELOG.md](docs/RUST_CHANGELOG.md) | Curated Rust release notes (1.85 -- 1.100.1) |
 
 ## Requirements
 
-- Rust edition 2024 (rustc 1.85+)
+- Rust 1.100.1 (pinned in [rust-toolchain.toml](rust-toolchain.toml)); edition 2024
 - `cargo`, `rustfmt`, `clippy`
 
 ## License

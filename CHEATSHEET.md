@@ -4,10 +4,14 @@
 
 ```bash
 cargo run --example s01_println_macro
+cargo run --example s34_rust_199_1100_features
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
 cargo fmt --all --check
 ```
+
+The [release example](examples/s34_rust_199_1100_features.rs) shows when to use
+exact affix removal, owned lossy UTF-8 decoding, and index-based vector construction.
 
 ## Ownership
 

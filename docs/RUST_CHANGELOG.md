@@ -6,13 +6,14 @@ Curated changelog of Rust releases focusing on **language changes**, common
 Sources: [Rust release notes](https://github.com/rust-lang/rust/releases) and
 [releases.rs](https://releases.rs/).
 
-> Versions covered: 1.85.0 (Edition 2024) through 1.100.0 (latest as of
-> November 26, 2026). This repository is pinned to Rust 1.100.0 in
+> Versions covered: 1.85.0 (Edition 2024) through 1.100.1.
+> This repository is pinned to Rust 1.100.1 in
 > [`rust-toolchain.toml`](../rust-toolchain.toml).
 
 ## Table of Contents
 
 - [Rust 1.98.1 compatibility check](#rust-1981-compatibility-check)
+- [1.100.1](#11001--2026-11-27-patch)
 - [1.100.0](#11000--2026-11-12)
 - [1.99.1](#1991--2026-10-15-patch)
 - [1.99.0](#1990--2026-10-01)
@@ -64,6 +65,15 @@ caller-facing behavior change.
 - `cargo +1.98.1 clippy --workspace -- -D warnings`: passed after the FFI fix.
 
 ---
+
+## 1.100.1 — 2026-11-27 (patch)
+
+[Full release notes](https://github.com/rust-lang/rust/releases/tag/1.100.1)
+
+This patch fixes a regression where Rust sometimes did not recognize an existing
+`Iterator` implementation during type inference. There are no new stable APIs.
+The [release example](../examples/s34_rust_199_1100_features.rs) demonstrates APIs
+from Rust 1.99 and 1.100 on the patched compiler.
 
 ## 1.100.0 — 2026-11-12
 
